@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title> Preetham portfolio  </title>
+<meta name="description" content="Preetham M — MCA Student, Full-Stack Developer portfolio." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#111119; --bg-elevated:#1a1b26; --bg-editor:#16161e; --bg-hover:#242536;
+    --border:#2a2b3d; --border-soft:#22232f;
+    --line-num:#4a4c66;
+    --text:#c9cbe0; --text-dim:#6b6d8a; --text-bright:#f4f4fb;
+    --cyan:#7fd4ff; --green:#9ece6a; --orange:#e0af68; --purple:#c3a2fa; --pink:#f992a8; --yellow:#ebd88f;
+    --font-mono:'JetBrains Mono',ui-monospace,monospace;
+    --font-body:'IBM Plex Sans',system-ui,sans-serif;
+    --radius:8px; --radius-lg:12px;
+    --ease:cubic-bezier(.2,.7,.2,1);
+    --titlebar-h:38px; --statusbar-h:30px; --tabbar-h:40px;
+  }
+  body.theme-light{
+    --bg:#f3f4fb; --bg-elevated:#ffffff; --bg-editor:#fafbff; --bg-hover:#ecedf9;
+    --border:#dcdfef; --border-soft:#e8eaf6;
+    --line-num:#a7abd6;
+    --text:#42445e; --text-dim:#82849f; --text-bright:#1c1d2e;
+    --cyan:#0f7ea3; --green:#3d7a34; --orange:#a8631b; --purple:#6b46c1; --pink:#c23a68; --yellow:#8a7a1f;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;font-family:var(--font-body);color:var(--text);background:var(--bg);
+    line-height:1.7;-webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  ul{list-style:none;margin:0;padding:0}
+  h1,h2,h3,h4{font-family:var(--font-mono);font-weight:700;margin:0;color:var(--text-bright)}
+  p{margin:0 0 1em;color:var(--text)}
+  button{font-family:inherit}
+  ::selection{background:var(--purple);color:#111119}
+
+  /* ---------- App shell ---------- */
+  .app{display:flex;flex-direction:column;min-height:100vh}
+  .titlebar{
+    height:var(--titlebar-h);display:flex;align-items:center;gap:14px;padding:0 14px;
+    background:var(--bg-elevated);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:80;
+  }
+  .titlebar__dots{display:flex;gap:7px}
+  .dot{width:11px;height:11px;border-radius:50%}
+  .dot--red{background:#f7768e}.dot--yellow{background:#e0af68}.dot--green{background:#9ece6a}
+  .titlebar__path{font-family:var(--font-mono);font-size:12px;color:var(--text-dim);flex:1;text-align:center;letter-spacing:.02em}
+  .titlebar__search{
+    display:flex;align-items:center;gap:8px;background:var(--bg-hover);border:1px solid var(--border);
+    color:var(--text-dim);border-radius:6px;padding:5px 10px;font-family:var(--font-mono);font-size:11.5px;cursor:pointer;transition:border-color .2s,color .2s;
+  }
+  .titlebar__search:hover{border-color:var(--cyan);color:var(--text)}
+  .titlebar__search kbd{font-family:var(--font-mono);font-size:10px;border:1px solid var(--border);border-radius:4px;padding:1px 5px;color:var(--text-dim)}
+  .titlebar__icon{background:none;border:1px solid var(--border);color:var(--text-dim);border-radius:6px;width:28px;height:26px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:.2s}
+  .titlebar__icon:hover{color:var(--cyan);border-color:var(--cyan)}
+  .titlebar__menu{display:none;background:none;border:1px solid var(--border);color:var(--text);border-radius:6px;width:30px;height:26px;cursor:pointer;font-size:13px}
+
+  .workspace{flex:1;display:flex;min-height:calc(100vh - var(--titlebar-h) - var(--statusbar-h))}
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{
+    width:230px;flex-shrink:0;background:var(--bg-elevated);border-right:1px solid var(--border);
+    padding:18px 0 18px;overflow-y:auto;position:sticky;top:var(--titlebar-h);
+    height:calc(100vh - var(--titlebar-h) - var(--statusbar-h));
+  }
+  .sidebar__section{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.14em;color:var(--text-dim);padding:0 18px;margin-bottom:10px}
+  .sidebar__project{font-family:var(--font-mono);font-size:12.5px;color:var(--text-bright);padding:0 18px;margin-bottom:8px;font-weight:600}
+  .filetree{padding:0 8px}
+  .filetree__folder{font-family:var(--font-mono);font-size:12.5px;color:var(--text-dim);padding:7px 10px;letter-spacing:.02em}
+  .filetree__folder .filetree{margin-top:2px;padding:0 0 0 14px}
+  .file-link{
+    display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:6px;
+    font-family:var(--font-mono);font-size:12.5px;color:var(--text-dim);transition:background .2s,color .2s;
+  }
+  .file-link:hover{background:var(--bg-hover);color:var(--text)}
+  .file-link.active{background:var(--bg-hover);color:var(--cyan)}
+  .file-icon{width:16px;text-align:center;font-size:10px;color:var(--purple);flex-shrink:0}
+
+  /* ---------- Editor / tabs ---------- */
+  .editor{flex:1;min-width:0;display:flex;flex-direction:column;padding-right:16px}
+  .tabbar{
+    height:var(--tabbar-h);display:flex;align-items:stretch;background:var(--bg-elevated);
+    border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none;position:sticky;top:var(--titlebar-h);z-index:60;
+  }
+  .tabbar::-webkit-scrollbar{display:none}
+  .tab{
+    display:flex;align-items:center;gap:8px;padding:0 16px;font-family:var(--font-mono);font-size:12px;
+    color:var(--text-dim);border-right:1px solid var(--border);white-space:nowrap;transition:background .2s,color .2s;
+  }
+  .tab:hover{color:var(--text)}
+  .tab.active{color:var(--text-bright);background:var(--bg-editor);border-top:2px solid var(--cyan);margin-top:-1px}
+  .tab__icon{color:var(--purple);font-size:10px}
+  .tab__dot{width:6px;height:6px;border-radius:50%;background:var(--text-dim)}
+
+  .editor__scroll{background:var(--bg-editor)}
+  .section{position:relative;padding:64px 32px 78px;max-width:980px;margin:0 auto;border-bottom:1px dashed var(--border-soft)}
+  .section:last-of-type{border-bottom:none}
+  .section__file{font-family:var(--font-mono);font-size:11px;color:var(--text-dim);margin-bottom:22px;display:flex;align-items:center;gap:8px}
+  .section__file::before{content:"◆";color:var(--purple);font-size:9px}
+  .section__title{font-size:clamp(1.5rem,3.4vw,2.1rem);margin-bottom:10px}
+  .section__title .accent{color:var(--cyan)}
+  .section__sub{color:var(--text-dim);max-width:560px;font-size:14px;margin-bottom:38px}
+
+  /* code panel with line numbers */
+  .code-panel{background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;counter-reset:line}
+  .code-line{counter-increment:line;display:grid;grid-template-columns:46px 1fr;min-height:26px}
+  .code-line:hover{background:rgba(255,255,255,.015)}
+  .ln{color:var(--line-num);font-family:var(--font-mono);font-size:11.5px;text-align:right;padding:4px 12px 4px 0;user-select:none;border-right:1px solid var(--border-soft)}
+  .ln::before{content:counter(line)}
+  .code{font-family:var(--font-mono);font-size:13px;padding:4px 16px;color:var(--text)}
+  .code .kw{color:var(--pink)}
+  .code .str{color:var(--green)}
+  .code .num{color:var(--orange)}
+  .code .key{color:var(--cyan)}
+  .code .cm{color:var(--text-dim);font-style:italic}
+  .code .fn{color:var(--purple)}
+  .code .punc{color:var(--text-dim)}
+
+  /* reveal */
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+  .reveal.in{opacity:1;transform:none}
+  .r1{transition-delay:.06s}.r2{transition-delay:.12s}.r3{transition-delay:.18s}.r4{transition-delay:.24s}.r5{transition-delay:.3s}
+
+  /* ---------- HERO ---------- */
+  .hero{padding:60px 32px 40px}
+  .hero__inner{max-width:980px;margin:0 auto}
+  .terminal{background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+  .terminal__bar{display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid var(--border);background:var(--bg-hover)}
+  .terminal__bar span:last-child{margin-left:auto;font-family:var(--font-mono);font-size:11px;color:var(--text-dim)}
+  .terminal__body{padding:22px 20px 26px;font-family:var(--font-mono);font-size:14.5px;min-height:190px}
+  .term-line{display:flex;gap:10px;margin-bottom:8px;opacity:0;transform:translateY(6px);transition:opacity .4s,transform .4s}
+  .term-line.show{opacity:1;transform:none}
+  .term-line .prompt{color:var(--green)}
+  .term-line .out{color:var(--text-bright)}
+  .term-role{color:var(--cyan)}
+  .caret{display:inline-block;width:8px;height:16px;background:var(--cyan);margin-left:2px;vertical-align:-3px;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+
+  .hero__name{font-size:clamp(2.4rem,6.4vw,4.4rem);line-height:1;margin:28px 0 10px}
+  .hero__name .grad{background:linear-gradient(120deg,#fff, var(--cyan) 55%, var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero__lede{max-width:600px;font-size:16px;color:var(--text-dim)}
+  .hero__cta{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 26px}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:13px;font-weight:500;
+    padding:12px 20px;border-radius:6px;border:1px solid var(--border);transition:transform .2s var(--ease),border-color .2s,background .2s;cursor:pointer;
+  }
+  .btn--primary{background:var(--cyan);color:#0c0d14;border-color:var(--cyan)}
+  .btn--primary:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(127,212,255,.25)}
+  .btn--ghost{color:var(--text)}
+  .btn--ghost:hover{border-color:var(--purple);color:var(--purple);transform:translateY(-2px)}
+  .btn:disabled{opacity:.55;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+  .hero__socials{display:flex;gap:12px}
+  .hero__socials a{width:38px;height:38px;border-radius:6px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text-dim);transition:.2s}
+  .hero__socials a:hover{color:var(--cyan);border-color:var(--cyan);transform:translateY(-2px)}
+
+  /* ---------- ABOUT ---------- */
+  .about__grid{display:grid;grid-template-columns:200px 1fr;gap:40px}
+  .about__avatar{aspect-ratio:1;border-radius:var(--radius-lg);background:var(--bg-elevated);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+  .about__avatar span{font-family:var(--font-mono);font-size:3.4rem;font-weight:700;background:linear-gradient(140deg,var(--cyan),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .about__meta{margin-top:16px;display:flex;flex-direction:column;gap:9px;font-family:var(--font-mono);font-size:12px}
+  .about__meta li{display:flex;justify-content:space-between;gap:10px;color:var(--text-dim)}
+  .about__meta li b{color:var(--text);font-weight:500}
+  b.copyable{cursor:pointer;border-bottom:1px dashed var(--border);transition:color .2s,border-color .2s}
+  b.copyable:hover{color:var(--cyan);border-color:var(--cyan)}
+  .about__stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:28px}
+  .stat{padding:16px 10px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg-elevated);text-align:center}
+  .stat b{display:block;font-family:var(--font-mono);font-size:1.5rem;color:var(--cyan)}
+  .stat span{font-size:10.5px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;font-family:var(--font-mono)}
+
+  /* ---------- SKILLS ---------- */
+  .skills__groups{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .skill-file{background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+  .skill-file__head{font-family:var(--font-mono);font-size:11.5px;color:var(--text-dim);padding:10px 16px;border-bottom:1px solid var(--border-soft);display:flex;gap:8px;align-items:center}
+  .skill-file__head::before{content:"{ }";color:var(--purple)}
+  .skill-row{padding:12px 16px;border-bottom:1px solid var(--border-soft)}
+  .skill-row:last-child{border-bottom:none}
+  .skill-row__top{display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:12.5px;margin-bottom:8px}
+  .skill-row__top .k{color:var(--cyan)}
+  .skill-row__top .v{color:var(--orange)}
+  .bar{height:4px;border-radius:3px;background:var(--bg-hover);overflow:hidden}
+  .bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--purple));border-radius:3px;transition:width 1.1s var(--ease)}
+
+  /* ---------- PROJECTS ---------- */
+  .projects__grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+  .proj{background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;transition:transform .25s var(--ease),border-color .25s}
+  .proj:hover{transform:translateY(-4px);border-color:var(--purple)}
+  .proj__head{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border-soft);font-family:var(--font-mono);font-size:12px;color:var(--text-dim)}
+  .proj__head .dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+  .proj__body{padding:16px 16px 18px}
+  .proj__title{font-size:15px;margin-bottom:8px;color:var(--text-bright)}
+  .proj__desc{font-size:13px;color:var(--text-dim);margin-bottom:12px}
+  .proj__import{font-family:var(--font-mono);font-size:11.5px;color:var(--text-dim);margin:0}
+  .proj__import .kw{color:var(--pink)}
+  .proj__import .str{color:var(--green)}
+
+  /* ---------- EXPERIENCE (git log) ---------- */
+  .gitlog{position:relative;max-width:760px;padding-left:26px;border-left:1px solid var(--border)}
+  .commit{position:relative;padding:0 0 34px 24px}
+  .commit__dot{position:absolute;left:-32px;top:4px;width:11px;height:11px;border-radius:50%;background:var(--bg-editor);border:2px solid var(--cyan)}
+  .commit__card{background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;font-family:var(--font-mono)}
+  .commit__hash{font-size:11.5px;color:var(--orange)}
+  .commit__meta{font-size:11px;color:var(--text-dim);margin:4px 0 10px}
+  .commit__msg{font-size:14px;color:var(--text-bright);font-family:var(--font-body);font-weight:600;margin-bottom:6px}
+  .commit__body{font-size:12.5px;color:var(--text-dim);font-family:var(--font-body);margin:0}
+
+  /* ---------- CERTIFICATES (yaml) ---------- */
+  .cert__grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  .cert{background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;font-family:var(--font-mono);font-size:12.5px}
+  .cert .dash{color:var(--purple)}
+  .cert .k{color:var(--cyan)}
+  .cert .v{color:var(--text-bright);font-family:var(--font-body);font-weight:600;font-size:13.5px;display:block;margin:4px 0 3px}
+  .cert .y{color:var(--orange)}
+
+  /* ---------- CONTACT ---------- */
+  .contact__grid{display:grid;grid-template-columns:1fr 1fr;gap:50px}
+  .contact__list{margin:20px 0;display:flex;flex-direction:column;gap:10px;font-family:var(--font-mono);font-size:12.5px}
+  .contact__list li{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--border-soft)}
+  .contact__list li span{color:var(--text-dim)}
+  .contact__list li b{color:var(--text);font-weight:500}
+  .contact__socials{display:flex;gap:16px;margin-top:6px}
+  .contact__socials a{font-size:12.5px;font-family:var(--font-mono);color:var(--text-dim);border-bottom:1px solid transparent}
+  .contact__socials a:hover{color:var(--cyan);border-color:var(--cyan)}
+
+  .shell{background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+  .shell__bar{padding:10px 14px;border-bottom:1px solid var(--border);font-family:var(--font-mono);font-size:11px;color:var(--text-dim)}
+  .shell__body{padding:20px}
+  .field{margin-bottom:16px}
+  .field label{display:block;font-family:var(--font-mono);font-size:12px;color:var(--green);margin-bottom:6px}
+  .field label::before{content:"$ "}
+  .field input,.field textarea{
+    width:100%;background:var(--bg-editor);border:1px solid var(--border);border-radius:6px;
+    padding:11px 12px;color:var(--text-bright);font-family:var(--font-mono);font-size:13px;resize:vertical;
+  }
+  .field input:focus,.field textarea:focus{outline:none;border-color:var(--cyan)}
+  .form__note{font-size:12.5px;min-height:18px;color:var(--green);font-family:var(--font-mono);margin-top:6px}
+
+  /* ---------- Status bar ---------- */
+  .statusbar{
+    height:var(--statusbar-h);background:var(--cyan);color:#0c0d14;display:flex;align-items:center;
+    gap:18px;padding:0 16px;font-family:var(--font-mono);font-size:11.5px;font-weight:600;position:sticky;bottom:0;z-index:70;
+  }
+  .statusbar span{display:flex;align-items:center;gap:5px}
+  .statusbar__right{margin-left:auto;display:flex;gap:16px}
+
+  /* ---------- Minimap ---------- */
+  .minimap{
+    position:fixed;right:0;top:var(--titlebar-h);bottom:var(--statusbar-h);width:16px;z-index:55;
+    display:flex;flex-direction:column;gap:3px;padding:8px 4px;background:var(--bg-elevated);border-left:1px solid var(--border);
+  }
+  .minimap__seg{flex:1;border-radius:2px;background:var(--border);cursor:pointer;transition:background .2s;position:relative}
+  .minimap__seg:hover{background:var(--text-dim)}
+  .minimap__seg.active{background:var(--cyan)}
+
+  /* ---------- Command palette ---------- */
+  .palette-backdrop{position:fixed;inset:0;background:rgba(8,8,14,.6);backdrop-filter:blur(2px);z-index:200;display:none;align-items:flex-start;justify-content:center;padding-top:12vh}
+  .palette-backdrop.show{display:flex}
+  .palette{width:min(560px,90vw);background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:0 30px 90px rgba(0,0,0,.55);overflow:hidden}
+  .palette__input{width:100%;border:none;border-bottom:1px solid var(--border);background:transparent;color:var(--text-bright);font-family:var(--font-mono);font-size:14px;padding:16px 18px;outline:none}
+  .palette__list{max-height:340px;overflow-y:auto;padding:6px}
+  .palette__item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:6px;font-family:var(--font-mono);font-size:13px;color:var(--text-dim);cursor:pointer}
+  .palette__item .file-icon{color:var(--purple)}
+  .palette__item span.label{color:var(--text)}
+  .palette__item.active{background:var(--bg-hover);color:var(--text)}
+  .palette__item.active span.label{color:var(--cyan)}
+  .palette__empty{padding:18px;font-family:var(--font-mono);font-size:12.5px;color:var(--text-dim);text-align:center}
+
+  /* ---------- Toasts ---------- */
+  .toasts{position:fixed;right:16px;bottom:calc(var(--statusbar-h) + 16px);z-index:250;display:flex;flex-direction:column-reverse;gap:8px}
+  .toast{
+    background:var(--bg-elevated);border:1px solid var(--border);border-left:3px solid var(--cyan);border-radius:6px;
+    padding:10px 14px;font-family:var(--font-mono);font-size:12px;color:var(--text);box-shadow:0 14px 34px rgba(0,0,0,.4);
+    opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s;max-width:280px;
+  }
+  .toast.show{opacity:1;transform:none}
+
+  /* ---------- tab close button ---------- */
+  .tab__close{width:15px;height:15px;border-radius:4px;display:flex;align-items:center;justify-content:center;color:var(--text-dim);font-size:12px;margin-left:2px}
+  .tab__close:hover{background:var(--bg-hover);color:var(--pink)}
+  .tab.shake{animation:tabshake .35s}
+  @keyframes tabshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:980px){
+    .about__grid{grid-template-columns:1fr}
+    .about__avatar{width:140px}
+    .skills__groups{grid-template-columns:1fr}
+    .projects__grid{grid-template-columns:1fr}
+    .contact__grid{grid-template-columns:1fr;gap:34px}
+  }
+  @media (max-width:900px){
+    .minimap{display:none}
+    .editor{padding-right:0}
+    .titlebar__search span{display:none}
+    .titlebar__menu{display:block}
+    .sidebar{position:fixed;left:0;top:var(--titlebar-h);height:calc(100vh - var(--titlebar-h));z-index:90;
+      transform:translateX(-100%);transition:transform .3s var(--ease);box-shadow:20px 0 40px rgba(0,0,0,.4)}
+    .sidebar.open{transform:translateX(0)}
+    .sidebar__backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:85}
+    .sidebar__backdrop.show{display:block}
+    .section{padding:48px 20px 60px}
+  }
+  @media (max-width:600px){
+    .cert__grid{grid-template-columns:1fr}
+    .about__stats{grid-template-columns:1fr 1fr}
+    .titlebar__path{display:none}
+    .titlebar__search kbd{display:none}
+    .statusbar{gap:10px;font-size:10px}
+    .statusbar__right span:not(:last-child){display:none}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="titlebar">
+    <div class="titlebar__dots"><span class="dot dot--red"></span><span class="dot dot--yellow"></span><span class="dot dot--green"></span></div>
+    <div class="titlebar__path">preetham-m — portfolio — VS Code</div>
+    <button class="titlebar__search" id="paletteOpen" aria-label="Open command palette">
+      <span>🔍 Go to file...</span><kbd id="paletteKbd">Ctrl K</kbd>
+    </button>
+    <button class="titlebar__icon" id="themeToggle" aria-label="Toggle light/dark theme" title="Toggle theme">☾</button>
+    <button class="titlebar__menu" id="menuToggle" aria-label="Toggle explorer" aria-expanded="false">☰</button>
+  </div>
+
+  <div class="workspace">
+    <div class="sidebar__backdrop" id="backdrop"></div>
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar__section">EXPLORER</div>
+      <div class="sidebar__project">▾ PREETHAM-M</div>
+      <ul class="filetree" id="filetree">
+        <li><a href="#home" class="file-link active" data-target="home"><span class="file-icon">◆</span>home.tsx</a></li>
+        <li><a href="#about" class="file-link" data-target="about"><span class="file-icon">◇</span>about.md</a></li>
+        <li><a href="#skills" class="file-link" data-target="skills"><span class="file-icon">{ }</span>skills.json</a></li>
+        <li class="filetree__folder">▾ projects
+          <ul class="filetree">
+            <li><a href="#projects" class="file-link" data-target="projects"><span class="file-icon">js</span>index.js</a></li>
+          </ul>
+        </li>
+        <li><a href="#experience" class="file-link" data-target="experience"><span class="file-icon">⎇</span>experience.log</a></li>
+        <li><a href="#certificates" class="file-link" data-target="certificates"><span class="file-icon">y</span>certificates.yml</a></li>
+        <li><a href="#contact" class="file-link" data-target="contact"><span class="file-icon">sh</span>contact.sh</a></li>
+      </ul>
+    </aside>
+
+    <div class="editor">
+      <div class="tabbar" id="tabbar">
+        <a href="#home" class="tab active" data-target="home"><span class="tab__icon">◆</span>home.tsx<span class="tab__dot"></span><span class="tab__close" data-close>✕</span></a>
+        <a href="#about" class="tab" data-target="about"><span class="tab__icon">◇</span>about.md<span class="tab__dot"></span><span class="tab__close" data-close>✕</span></a>
+        <a href="#skills" class="tab" data-target="skills"><span class="tab__icon">{ }</span>skills.json<span class="tab__dot"></span><span class="tab__close" data-close>✕</span></a>
+        <a href="#projects" class="tab" data-target="projects"><span class="tab__icon">js</span>index.js<span class="tab__dot"></span><span class="tab__close" data-close>✕</span></a>
+        <a href="#experience" class="tab" data-target="experience"><span class="tab__icon">⎇</span>experience.log<span class="tab__dot"></span><span class="tab__close" data-close>✕</span></a>
+        <a href="#certificates" class="tab" data-target="certificates"><span class="tab__icon">y</span>certificates.yml<span class="tab__dot"></span><span class="tab__close" data-close>✕</span></a>
+        <a href="#contact" class="tab" data-target="contact"><span class="tab__icon">sh</span>contact.sh<span class="tab__dot"></span><span class="tab__close" data-close>✕</span></a>
+      </div>
+
+      <main class="editor__scroll">
+
+        <!-- HERO -->
+        <section class="hero" id="home">
+          <div class="hero__inner">
+            <div class="terminal reveal in">
+              <div class="terminal__bar">
+                <span class="dot dot--red"></span><span class="dot dot--yellow"></span><span class="dot dot--green"></span>
+                <span>bash — whoami.sh</span>
+              </div>
+              <div class="terminal__body" id="termBody">
+                <div class="term-line" data-line="0"><span class="prompt">$</span><span class="out">whoami</span></div>
+                <div class="term-line" data-line="1"><span class="out">&gt; Preetham M — MCA Student</span></div>
+                <div class="term-line" data-line="2"><span class="prompt">$</span><span class="out">cat role.txt</span></div>
+                <div class="term-line" data-line="3"><span class="out">&gt; <span class="term-role" id="typing"></span><span class="caret"></span></span></div>
+              </div>
+            </div>
+
+            <h1 class="hero__name reveal r2 in"><span class="grad">Preetham M</span></h1>
+            <p class="hero__lede reveal r3 in">
+              MCA student who enjoys turning ideas into working software. I pick up new technologies quickly,
+              pay close attention to how things are built, and I'm looking for a team where I can do meaningful
+              work while sharpening my skills.
+            </p>
+            <div class="hero__cta reveal r4 in">
+              <a href="#contact" class="btn btn--primary">&gt; get_in_touch()</a>
+              <a href="#projects" class="btn btn--ghost">&gt; view_projects()</a>
+            </div>
+            <ul class="hero__socials reveal r5 in" aria-label="Social links">
+              <li><a href="https://github.com/dexpree" target="_blank" rel="noopener" aria-label="GitHub">
+                <svg viewBox="0 0 24 24" width="17" height="17"><path fill="currentColor" d="M12 .5A11.5 11.5 0 0 0 .5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.72-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.4-5.26 5.69.41.35.78 1.05.78 2.11v3.13c0 .31.21.68.8.56A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5Z"/></svg>
+              </a></li>
+              <li><a href="https://www.linkedin.com/in/preetham-m-49b035217/" target="_blank" rel="noopener" aria-label="LinkedIn">
+                <svg viewBox="0 0 24 24" width="17" height="17"><path fill="currentColor" d="M20.45 20.45h-3.55v-5.57c0-1.33-.02-3.05-1.86-3.05-1.86 0-2.15 1.45-2.15 2.95v5.67H9.34V9h3.41v1.56h.05c.47-.9 1.63-1.86 3.36-1.86 3.6 0 4.27 2.37 4.27 5.46v6.29ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .78 0 1.74v20.51C0 23.22.79 24 1.77 24h20.45c.98 0 1.78-.78 1.78-1.75V1.74C24 .78 23.2 0 22.22 0Z"/></svg>
+              </a></li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- ABOUT -->
+        <section class="section" id="about">
+          <div class="section__file reveal">about.md</div>
+          <h2 class="section__title reveal">About <span class="accent">Me</span></h2>
+          <p class="section__sub reveal r1">A quick summary of who I am and what I bring to a team.</p>
+
+          <div class="about__grid">
+            <div class="reveal r1">
+              <div class="about__avatar"><span>PM</span></div>
+              <ul class="about__meta">
+                <li><span>location</span><b>Bengaluru, 560030</b></li>
+                <li><span>degree</span><b>MCA · St. Francis College</b></li>
+                <li><span>phone</span><b class="copyable" data-copy="8722822993">8722822993</b></li>
+                <li><span>email</span><b class="copyable" data-copy="preethampraju123@gmail.com">preethampraju123@gmail.com</b></li>
+                <li><span>github</span><b>dexpree</b></li>
+                <li><span>status</span><b>open_to_work</b></li>
+              </ul>
+            </div>
+            <div class="reveal r2">
+              <div class="code-panel">
+                <div class="code-line"><span class="ln"></span><span class="code"><span class="cm">// About Preetham</span></span></div>
+                <div class="code-line"><span class="ln"></span><span class="code"></span></div>
+                <div class="code-line"><span class="ln"></span><span class="code">I'm Preetham — an <span class="kw">MCA student</span> who enjoys turning ideas into working software.</span></div>
+                <div class="code-line"><span class="ln"></span><span class="code">I pick up new technologies quickly, pay close attention to how things are</span></div>
+                <div class="code-line"><span class="ln"></span><span class="code">built, and I'm looking for a team where I can do meaningful work while</span></div>
+                <div class="code-line"><span class="ln"></span><span class="code">sharpening my skills.</span></div>
+                <div class="code-line"><span class="ln"></span><span class="code"></span></div>
+                <div class="code-line"><span class="ln"></span><span class="code">Alongside coursework, I worked as a <span class="str">Data Analyst Intern</span> — cleaning</span></div>
+                <div class="code-line"><span class="ln"></span><span class="code">and preprocessing datasets, building monthly reports, and presenting</span></div>
+                <div class="code-line"><span class="ln"></span><span class="code">data-driven insights to stakeholders.</span></div>
+              </div>
+              <div class="about__stats">
+                <div class="stat"><b class="counter" data-target="5">0</b><span>Projects</span></div>
+                <div class="stat"><b class="counter" data-target="1">0</b><span>Internship</span></div>
+                <div class="stat"><b class="counter" data-target="4">0</b><span>Certificates</span></div>
+                <div class="stat"><b class="counter" data-target="20">0</b><span>Reports</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SKILLS -->
+        <section class="section" id="skills">
+          <div class="section__file reveal">skills.json</div>
+          <h2 class="section__title reveal">Skills &amp; <span class="accent">Tools</span></h2>
+          <p class="section__sub reveal r1">Languages, frameworks, and tools I work with — grouped by category.</p>
+
+          <div class="skills__groups">
+            <div class="skill-file reveal r1">
+              <div class="skill-file__head">"languages"</div>
+              <div class="skill-row" data-level="88"><div class="skill-row__top"><span class="k">"Java"</span><span class="v">88%</span></div><div class="bar"><span></span></div></div>
+              <div class="skill-row" data-level="85"><div class="skill-row__top"><span class="k">"Python"</span><span class="v">85%</span></div><div class="bar"><span></span></div></div>
+              <div class="skill-row" data-level="78"><div class="skill-row__top"><span class="k">"C / C++"</span><span class="v">78%</span></div><div class="bar"><span></span></div></div>
+            </div>
+            <div class="skill-file reveal r2">
+              <div class="skill-file__head">"web"</div>
+              <div class="skill-row" data-level="90"><div class="skill-row__top"><span class="k">"HTML"</span><span class="v">90%</span></div><div class="bar"><span></span></div></div>
+              <div class="skill-row" data-level="88"><div class="skill-row__top"><span class="k">"CSS"</span><span class="v">88%</span></div><div class="bar"><span></span></div></div>
+              <div class="skill-row" data-level="84"><div class="skill-row__top"><span class="k">"JavaScript"</span><span class="v">84%</span></div><div class="bar"><span></span></div></div>
+            </div>
+            <div class="skill-file reveal r3">
+              <div class="skill-file__head">"databases"</div>
+              <div class="skill-row" data-level="82"><div class="skill-row__top"><span class="k">"MySQL"</span><span class="v">82%</span></div><div class="bar"><span></span></div></div>
+              <div class="skill-row" data-level="80"><div class="skill-row__top"><span class="k">"MongoDB"</span><span class="v">80%</span></div><div class="bar"><span></span></div></div>
+            </div>
+            <div class="skill-file reveal r4">
+              <div class="skill-file__head">"tools"</div>
+              <div class="skill-row" data-level="82"><div class="skill-row__top"><span class="k">"Eclipse IDE"</span><span class="v">82%</span></div><div class="bar"><span></span></div></div>
+              <div class="skill-row" data-level="88"><div class="skill-row__top"><span class="k">"VS Code"</span><span class="v">88%</span></div><div class="bar"><span></span></div></div>
+              <div class="skill-row" data-level="75"><div class="skill-row__top"><span class="k">"Postman"</span><span class="v">75%</span></div><div class="bar"><span></span></div></div>
+            </div>
+            <div class="skill-file reveal r5">
+              <div class="skill-file__head">"concepts"</div>
+              <div class="skill-row" data-level="85"><div class="skill-row__top"><span class="k">"Full-Stack Dev"</span><span class="v">85%</span></div><div class="bar"><span></span></div></div>
+              <div class="skill-row" data-level="83"><div class="skill-row__top"><span class="k">"OOP"</span><span class="v">83%</span></div><div class="bar"><span></span></div></div>
+              <div class="skill-row" data-level="80"><div class="skill-row__top"><span class="k">"DBMS"</span><span class="v">80%</span></div><div class="bar"><span></span></div></div>
+            </div>
+            <div class="skill-file reveal r5">
+              <div class="skill-file__head">"version_control"</div>
+              <div class="skill-row" data-level="90"><div class="skill-row__top"><span class="k">"Git"</span><span class="v">90%</span></div><div class="bar"><span></span></div></div>
+              <div class="skill-row" data-level="88"><div class="skill-row__top"><span class="k">"GitHub"</span><span class="v">88%</span></div><div class="bar"><span></span></div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PROJECTS -->
+        <section class="section" id="projects">
+          <div class="section__file reveal">index.js</div>
+          <h2 class="section__title reveal">Featured <span class="accent">Projects</span></h2>
+          <p class="section__sub reveal r1">Selected work from coursework and personal builds.</p>
+
+          <div class="projects__grid">
+            <article class="proj reveal r1">
+              <div class="proj__head"><span class="dot"></span>naruto-fansite.html</div>
+              <div class="proj__body">
+                <h3 class="proj__title">Anime Website (Naruto)</h3>
+                <p class="proj__desc">Responsive fan site showcasing 30+ characters and story arcs, built for strong engagement and intuitive navigation.</p>
+                <p class="proj__import"><span class="kw">import</span> { <span class="str">HTML</span>, <span class="str">CSS</span>, <span class="str">JavaScript</span> } <span class="kw">from</span> './stack'</p>
+              </div>
+            </article>
+            <article class="proj reveal r2">
+              <div class="proj__head"><span class="dot"></span>drowsiness_detection.py</div>
+              <div class="proj__body">
+                <h3 class="proj__title">Driver's Drowsiness Detection</h3>
+                <p class="proj__desc">Real-time computer vision system with automated image capture and cloud upload to cut manual data-logging effort.</p>
+                <p class="proj__import"><span class="kw">import</span> { <span class="str">Python</span>, <span class="str">OpenCV</span>, <span class="str">Drive API</span> } <span class="kw">from</span> './stack'</p>
+              </div>
+            </article>
+            <article class="proj reveal r3">
+              <div class="proj__head"><span class="dot"></span>treasury_calculator.java</div>
+              <div class="proj__body">
+                <h3 class="proj__title">Treasury Calculator</h3>
+                <p class="proj__desc">Banking app automating interest calculations across accounts, with admin reports and email alerts.</p>
+                <p class="proj__import"><span class="kw">import</span> { <span class="str">Java</span>, <span class="str">MySQL</span> } <span class="kw">from</span> './stack'</p>
+              </div>
+            </article>
+            <article class="proj reveal r4">
+              <div class="proj__head"><span class="dot"></span>banking_system.java</div>
+              <div class="proj__body">
+                <h3 class="proj__title">Mini Banking System</h3>
+                <p class="proj__desc">Secure app for daily transactions with a goal-based savings feature, reducing manual tracking effort.</p>
+                <p class="proj__import"><span class="kw">import</span> { <span class="str">Java</span>, <span class="str">MySQL</span> } <span class="kw">from</span> './stack'</p>
+              </div>
+            </article>
+            <article class="proj reveal r5" style="grid-column:1/-1;max-width:480px;margin:0 auto">
+              <div class="proj__head"><span class="dot"></span>hotel_management.java</div>
+              <div class="proj__body">
+                <h3 class="proj__title">Hotel Management System</h3>
+                <p class="proj__desc">Handles room booking and billing in one place, speeding up check-in with automated guest records.</p>
+                <p class="proj__import"><span class="kw">import</span> { <span class="str">Java</span>, <span class="str">MySQL</span> } <span class="kw">from</span> './stack'</p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- EXPERIENCE -->
+        <section class="section" id="experience">
+          <div class="section__file reveal">experience.log</div>
+          <h2 class="section__title reveal">Experience &amp; <span class="accent">Education</span></h2>
+          <p class="section__sub reveal r1">My journey so far, as a commit history.</p>
+
+          <ol class="gitlog">
+            <li class="commit reveal r1">
+              <div class="commit__dot"></div>
+              <div class="commit__card">
+                <div class="commit__hash">commit 2024-present</div>
+                <div class="commit__meta">education · St. Francis College, Koramangala</div>
+                <div class="commit__msg">Master of Computer Applications (MCA)</div>
+              </div>
+            </li>
+            <li class="commit reveal r2">
+              <div class="commit__dot"></div>
+              <div class="commit__card">
+                <div class="commit__hash">commit internship</div>
+                <div class="commit__meta">Data Analyst Intern · Beryll Stona Company</div>
+                <div class="commit__msg">Cleaned &amp; visualized production data</div>
+                <p class="commit__body">Cleaned and preprocessed structured datasets, improving data integrity. Built 20+ monthly reports, found trends in complex data, created interactive visualizations, and presented findings to stakeholders.</p>
+              </div>
+            </li>
+            <li class="commit reveal r3">
+              <div class="commit__dot"></div>
+              <div class="commit__card">
+                <div class="commit__hash">commit 2021-2024</div>
+                <div class="commit__meta">education · The National College, Jayanagar</div>
+                <div class="commit__msg">Bachelor of Computer Applications (BCA)</div>
+              </div>
+            </li>
+            <li class="commit reveal r4">
+              <div class="commit__dot"></div>
+              <div class="commit__card">
+                <div class="commit__hash">commit 2019-2021</div>
+                <div class="commit__meta">education · The National College, Jayanagar</div>
+                <div class="commit__msg">Pre-University · CSEBA</div>
+              </div>
+            </li>
+            <li class="commit reveal r5">
+              <div class="commit__dot"></div>
+              <div class="commit__card">
+                <div class="commit__hash">commit 2019</div>
+                <div class="commit__meta">education · Holy Crescent English High School</div>
+                <div class="commit__msg">SSLC, State Board</div>
+              </div>
+            </li>
+          </ol>
+        </section>
+
+        <!-- CERTIFICATES -->
+        <section class="section" id="certificates">
+          <div class="section__file reveal">certificates.yml</div>
+          <h2 class="section__title reveal">Certifica<span class="accent">tions</span></h2>
+          <p class="section__sub reveal r1">Courses and programs I've completed.</p>
+
+          <div class="cert__grid">
+            <div class="cert reveal r1"><span class="dash">-</span> <span class="k">name:</span><span class="v">Web Development Certification</span><span class="k">year:</span> <span class="y">2023</span></div>
+            <div class="cert reveal r2"><span class="dash">-</span> <span class="k">name:</span><span class="v">Data Analytics &amp; Visualization VEP</span><span class="k">year:</span> <span class="y">2024</span></div>
+            <div class="cert reveal r3"><span class="dash">-</span> <span class="k">name:</span><span class="v">AI Essentials Certification</span><span class="k">year:</span> <span class="y">2025</span></div>
+            <div class="cert reveal r4"><span class="dash">-</span> <span class="k">name:</span><span class="v">Full Stack Development Training</span><span class="k">year:</span> <span class="y">2026</span></div>
+          </div>
+        </section>
+
+        <!-- CONTACT -->
+        <section class="section" id="contact">
+          <div class="section__file reveal">contact.sh</div>
+          <h2 class="section__title reveal">Let's Build <span class="accent">Together</span></h2>
+          <p class="section__sub reveal r1">Feel free to reach out — I usually reply within a day.</p>
+
+          <div class="contact__grid">
+            <div class="reveal r1">
+              <ul class="contact__list">
+                <li><span>email</span><b class="copyable" data-copy="preethampraju123@gmail.com">preethampraju123@gmail.com</b></li>
+                <li><span>phone</span><b class="copyable" data-copy="8722822993">8722822993</b></li>
+                <li><span>location</span><b>Bengaluru, 560030</b></li>
+                <li><span>status</span><b>open_to_work</b></li>
+              </ul>
+              <ul class="contact__socials" aria-label="Social">
+                <li><a href="https://github.com/dexpree" target="_blank" rel="noopener">→ github.com/dexpree</a></li>
+                <li><a href="https://www.linkedin.com/in/preetham-m-49b035217/" target="_blank" rel="noopener">→ linkedin</a></li>
+              </ul>
+            </div>
+
+            <div class="shell reveal r2">
+              <div class="shell__bar">bash — ./contact.sh</div>
+              <div class="shell__body">
+                <form id="contactForm" novalidate>
+                  <div class="field">
+                    <label for="name">read -p name</label>
+                    <input type="text" id="name" name="name" placeholder="Your name" required autocomplete="name" />
+                  </div>
+                  <div class="field">
+                    <label for="email">read -p email</label>
+                    <input type="email" id="email" name="email" placeholder="you@example.com" required autocomplete="email" />
+                  </div>
+                  <div class="field">
+                    <label for="subject">read -p subject</label>
+                    <input type="text" id="subject" name="subject" placeholder="What's this about?" required />
+                  </div>
+                  <div class="field">
+                    <label for="message">read -p message</label>
+                    <textarea id="message" name="message" rows="4" placeholder="Say hello..." required></textarea>
+                  </div>
+                  <button type="submit" class="btn btn--primary" id="sendBtn">./send.sh</button>
+                  <p class="form__note" id="formNote" aria-live="polite"></p>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <nav class="minimap" id="minimap" aria-label="Section minimap">
+    <div class="minimap__seg" data-target="home"></div>
+    <div class="minimap__seg" data-target="about"></div>
+    <div class="minimap__seg" data-target="skills"></div>
+    <div class="minimap__seg" data-target="projects"></div>
+    <div class="minimap__seg" data-target="experience"></div>
+    <div class="minimap__seg" data-target="certificates"></div>
+    <div class="minimap__seg" data-target="contact"></div>
+  </nav>
+
+  <div class="statusbar">
+    <span>⎇ main</span>
+    <span id="statusFile">home.tsx</span>
+    <div class="statusbar__right">
+      <span>UTF-8</span>
+      <span>LF</span>
+      <span>© <span id="year"></span> Preetham M</span>
+    </div>
+  </div>
+</div>
+
+<div class="palette-backdrop" id="paletteBackdrop">
+  <div class="palette">
+    <input type="text" class="palette__input" id="paletteInput" placeholder="Type a file name or command..." autocomplete="off" />
+    <div class="palette__list" id="paletteList"></div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+document.getElementById('year').textContent = new Date().getFullYear();
+
+/* ---------- CONFIG ---------- */
+/* Your Web3Forms access key. Get a free one at https://web3forms.com (no signup, just enter
+   your email and they email you a key). Paste it below to start receiving messages. */
+const WEB3FORMS_ACCESS_KEY = "YOUR_ACCESS_KEY_HERE";
+
+/* ---------- Sidebar / mobile drawer ---------- */
+const sidebar = document.getElementById('sidebar');
+const backdrop = document.getElementById('backdrop');
+const menuToggle = document.getElementById('menuToggle');
+function closeDrawer(){ sidebar.classList.remove('open'); backdrop.classList.remove('show'); menuToggle.setAttribute('aria-expanded','false'); }
+function openDrawer(){ sidebar.classList.add('open'); backdrop.classList.add('show'); menuToggle.setAttribute('aria-expanded','true'); }
+menuToggle.addEventListener('click', () => sidebar.classList.contains('open') ? closeDrawer() : openDrawer());
+backdrop.addEventListener('click', closeDrawer);
+document.querySelectorAll('.file-link, .tab').forEach(el => el.addEventListener('click', closeDrawer));
+
+/* ---------- Active file / tab sync on scroll ---------- */
+const sections = document.querySelectorAll('main section[id]');
+const fileLinks = document.querySelectorAll('.file-link');
+const tabs = document.querySelectorAll('.tab');
+const statusFile = document.getElementById('statusFile');
+const navObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const id = entry.target.id;
+      fileLinks.forEach(l => l.classList.toggle('active', l.dataset.target === id));
+      tabs.forEach(t => t.classList.toggle('active', t.dataset.target === id));
+      const activeTab = document.querySelector('.tab[data-target="'+id+'"]');
+      if (activeTab) statusFile.textContent = activeTab.textContent.trim();
+    }
+  });
+}, { rootMargin: '-40% 0px -50% 0px' });
+sections.forEach(s => navObserver.observe(s));
+
+/* ---------- Terminal boot sequence ---------- */
+const termLines = document.querySelectorAll('.term-line');
+termLines.forEach((line, i) => {
+  setTimeout(() => line.classList.add('show'), 260 * i + 200);
+});
+
+/* ---------- Typing effect (role) ---------- */
+const words = ['MCA Student', 'Full-Stack Developer', 'Data Analyst', 'Problem Solver'];
+const typeEl = document.getElementById('typing');
+let wi = 0, ci = 0, deleting = false;
+function type() {
+  const word = words[wi];
+  ci += deleting ? -1 : 1;
+  typeEl.textContent = word.slice(0, ci);
+  let delay = deleting ? 45 : 90;
+  if (!deleting && ci === word.length) { delay = 1400; deleting = true; }
+  else if (deleting && ci === 0) { deleting = false; wi = (wi + 1) % words.length; delay = 300; }
+  setTimeout(type, delay);
+}
+setTimeout(type, 1100);
+
+/* ---------- Scroll reveal ---------- */
+const revealEls = document.querySelectorAll('.reveal:not(.in)');
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('in');
+      revealObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12 });
+revealEls.forEach(el => revealObserver.observe(el));
+
+/* ---------- Skill bars ---------- */
+const skillEls = document.querySelectorAll('.skill-row');
+const skillObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const level = entry.target.getAttribute('data-level');
+      entry.target.querySelector('.bar span').style.width = level + '%';
+      skillObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.4 });
+skillEls.forEach(el => skillObserver.observe(el));
+
+/* ---------- Counters ---------- */
+const counters = document.querySelectorAll('.counter');
+const counterObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const el = entry.target;
+      const target = parseInt(el.getAttribute('data-target'), 10);
+      let cur = 0;
+      const step = Math.max(1, Math.ceil(target / 40));
+      const tick = () => {
+        cur = Math.min(target, cur + step);
+        el.textContent = cur;
+        if (cur < target) requestAnimationFrame(tick);
+      };
+      tick();
+      counterObserver.unobserve(el);
+    }
+  });
+}, { threshold: 0.5 });
+counters.forEach(c => counterObserver.observe(c));
+
+/* ---------- Contact form — real email delivery via Web3Forms ---------- */
+const form = document.getElementById('contactForm');
+const note = document.getElementById('formNote');
+const sendBtn = document.getElementById('sendBtn');
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  if (!WEB3FORMS_ACCESS_KEY || WEB3FORMS_ACCESS_KEY === "YOUR_ACCESS_KEY_HERE") {
+    note.style.color = 'var(--pink)';
+    note.textContent = '> error: no access key set — see setup note below the form';
+    return;
+  }
+
+  sendBtn.disabled = true;
+  sendBtn.textContent = './send.sh --sending';
+  note.style.color = 'var(--green)';
+  note.textContent = '> transmitting...';
+
+  const payload = {
+    access_key: WEB3FORMS_ACCESS_KEY,
+    subject: 'New message from portfolio site: ' + (form.subject.value || 'No subject'),
+    from_name: form.name.value,
+    name: form.name.value,
+    email: form.email.value,
+    message: form.message.value,
+  };
+
+  try {
+    const res = await fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (data.success) {
+      note.textContent = "> message sent — thanks! I'll get back to you soon.";
+      form.reset();
+    } else {
+      throw new Error(data.message || 'send failed');
+    }
+  } catch (err) {
+    note.style.color = 'var(--pink)';
+    note.textContent = '> send failed — please email me directly at preethampraju123@gmail.com';
+  } finally {
+    sendBtn.disabled = false;
+    sendBtn.textContent = './send.sh';
+  }
+});
+
+/* ---------- Toast notifications ---------- */
+const toastsEl = document.getElementById('toasts');
+function toast(msg) {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  toastsEl.appendChild(el);
+  requestAnimationFrame(() => el.classList.add('show'));
+  setTimeout(() => {
+    el.classList.remove('show');
+    setTimeout(() => el.remove(), 300);
+  }, 2600);
+}
+
+/* ---------- Theme toggle ---------- */
+const themeToggle = document.getElementById('themeToggle');
+function setTheme(light) {
+  document.body.classList.toggle('theme-light', light);
+  themeToggle.textContent = light ? '☀' : '☾';
+}
+themeToggle.addEventListener('click', () => {
+  const light = !document.body.classList.contains('theme-light');
+  setTheme(light);
+  toast(light ? '> theme set to "day"' : '> theme set to "tokyo-night"');
+});
+
+/* ---------- Copy to clipboard ---------- */
+document.querySelectorAll('.copyable').forEach(el => {
+  el.addEventListener('click', async () => {
+    const value = el.getAttribute('data-copy');
+    try {
+      await navigator.clipboard.writeText(value);
+      toast('> copied "' + value + '" to clipboard');
+    } catch {
+      toast('> select and copy: ' + value);
+    }
+  });
+});
+
+/* ---------- Tab close easter egg ---------- */
+document.querySelectorAll('[data-close]').forEach(btn => {
+  btn.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const tab = btn.closest('.tab');
+    tab.classList.remove('shake');
+    void tab.offsetWidth;
+    tab.classList.add('shake');
+    toast("> can't close — you're the unsaved change here 😉");
+  });
+});
+
+/* ---------- Minimap ---------- */
+const minimapSegs = document.querySelectorAll('.minimap__seg');
+minimapSegs.forEach(seg => {
+  seg.addEventListener('click', () => {
+    document.getElementById(seg.dataset.target).scrollIntoView({ behavior: 'smooth' });
+  });
+});
+const minimapObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      minimapSegs.forEach(seg => seg.classList.toggle('active', seg.dataset.target === entry.target.id));
+    }
+  });
+}, { rootMargin: '-40% 0px -50% 0px' });
+sections.forEach(s => minimapObserver.observe(s));
+
+/* ---------- Command palette ---------- */
+const paletteItems = [
+  { icon: '◆', label: 'home.tsx', action: () => scrollToId('home') },
+  { icon: '◇', label: 'about.md', action: () => scrollToId('about') },
+  { icon: '{ }', label: 'skills.json', action: () => scrollToId('skills') },
+  { icon: 'js', label: 'index.js', action: () => scrollToId('projects') },
+  { icon: '⎇', label: 'experience.log', action: () => scrollToId('experience') },
+  { icon: 'y', label: 'certificates.yml', action: () => scrollToId('certificates') },
+  { icon: 'sh', label: 'contact.sh', action: () => scrollToId('contact') },
+  { icon: '⇄', label: 'Toggle Light / Dark Theme', action: () => themeToggle.click() },
+  { icon: '⧉', label: 'Copy email address', action: () => document.querySelector('[data-copy$="gmail.com"]').click() },
+  { icon: '↑', label: 'Scroll to top', action: () => scrollToId('home') },
+];
+function scrollToId(id) { document.getElementById(id).scrollIntoView({ behavior: 'smooth' }); }
+
+const paletteBackdrop = document.getElementById('paletteBackdrop');
+const paletteInput = document.getElementById('paletteInput');
+const paletteList = document.getElementById('paletteList');
+let paletteActive = 0;
+let paletteFiltered = paletteItems;
+
+function renderPalette() {
+  const q = paletteInput.value.trim().toLowerCase();
+  paletteFiltered = paletteItems.filter(i => i.label.toLowerCase().includes(q));
+  paletteActive = 0;
+  if (!paletteFiltered.length) {
+    paletteList.innerHTML = '<div class="palette__empty">no matches — try a different search</div>';
+    return;
+  }
+  paletteList.innerHTML = paletteFiltered.map((item, i) =>
+    '<div class="palette__item' + (i === 0 ? ' active' : '') + '" data-index="' + i + '">' +
+    '<span class="file-icon">' + item.icon + '</span><span class="label">' + item.label + '</span></div>'
+  ).join('');
+}
+function highlightPalette() {
+  paletteList.querySelectorAll('.palette__item').forEach((el, i) => el.classList.toggle('active', i === paletteActive));
+  const activeEl = paletteList.querySelector('.palette__item.active');
+  if (activeEl) activeEl.scrollIntoView({ block: 'nearest' });
+}
+function openPalette() {
+  paletteBackdrop.classList.add('show');
+  paletteInput.value = '';
+  renderPalette();
+  setTimeout(() => paletteInput.focus(), 30);
+}
+function closePalette() { paletteBackdrop.classList.remove('show'); }
+
+document.getElementById('paletteOpen').addEventListener('click', openPalette);
+paletteBackdrop.addEventListener('click', (e) => { if (e.target === paletteBackdrop) closePalette(); });
+paletteInput.addEventListener('input', renderPalette);
+paletteList.addEventListener('click', (e) => {
+  const item = e.target.closest('.palette__item');
+  if (!item) return;
+  paletteFiltered[+item.dataset.index].action();
+  closePalette();
+});
+document.addEventListener('keydown', (e) => {
+  const isK = e.key === 'k' || e.key === 'K';
+  if ((e.ctrlKey || e.metaKey) && isK) {
+    e.preventDefault();
+    paletteBackdrop.classList.contains('show') ? closePalette() : openPalette();
+    return;
+  }
+  if (!paletteBackdrop.classList.contains('show')) return;
+  if (e.key === 'Escape') { closePalette(); }
+  else if (e.key === 'ArrowDown') { e.preventDefault(); paletteActive = Math.min(paletteActive + 1, paletteFiltered.length - 1); highlightPalette(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); paletteActive = Math.max(paletteActive - 1, 0); highlightPalette(); }
+  else if (e.key === 'Enter') { e.preventDefault(); if (paletteFiltered[paletteActive]) { paletteFiltered[paletteActive].action(); closePalette(); } }
+});
+
+/* Mac users see a Cmd hint instead of Ctrl */
+if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) {
+  document.getElementById('paletteKbd').textContent = '⌘ K';
+}
+</script>
+</body>
+</html>
